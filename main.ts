@@ -7,7 +7,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+function outputDir(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+}
+
+function writeEntry(line: string): void {
+  const dir = outputDir();
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), line, "utf8");
+}
 
 // The roast: TypeScript, named in the line itself. The jab is the `any`
 // escape hatch — the master key every TypeScript dev recognises — with
@@ -15,5 +23,15 @@ const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const LINE =
   "TypeScript sells you a lock for every door, then hands `any` a master key and calls it pragmatic.";
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-writeFileSync(join(OUTPUT_DIR, "entry.txt"), LINE, "utf8");
+// The competition gate is a single line of 1-160 characters; refuse to
+// write anything that would fall outside it.
+function assertWithinGate(line: string): void {
+  if (line.length < 1 || line.length > 160 || line.includes("\n")) {
+    throw new Error(
+      `entry line must be 1-160 characters on one line, got ${line.length}`,
+    );
+  }
+}
+
+assertWithinGate(LINE);
+writeEntry(LINE);
